@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>文心长卷：中国古代文学史自由研习</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1410;font-family:"STKaiti","KaiTi","楷体","Songti SC","SimSun",serif}
+#stage{position:absolute;width:450px;height:900px;left:0;top:0;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 30%,#f7efdc 0%,#eadbb8 70%,#d8c49a 100%);color:#2b2118;box-shadow:0 0 40px #000}
+#bg{position:absolute;left:0;top:0;width:450px;height:900px;pointer-events:none}
+#view{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column}
+.top{height:58px;display:flex;align-items:center;padding:0 12px;border-bottom:2px solid #8b5a2b33;flex-shrink:0}
+.top .t{flex:1;text-align:center;font-size:22px;font-weight:bold;letter-spacing:2px}
+.ib{width:42px;height:42px;border-radius:50%;border:2px solid #8b5a2b;background:#f6ecd6;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6b3a1a;font-family:inherit}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 16px;position:relative}
+.body::-webkit-scrollbar{width:4px}.body::-webkit-scrollbar-thumb{background:#8b5a2b66}
+.btn{display:block;width:100%;padding:13px 10px;margin:9px 0;border:2px solid #6b3a1a;border-radius:10px;background:linear-gradient(#fbf4e3,#ead8b0);
+ font-size:19px;font-family:inherit;color:#2b2118;cursor:pointer;text-align:center;box-shadow:0 3px 0 #6b3a1a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 #6b3a1a}
+.btn.red{background:linear-gradient(#c8473a,#9b2a1e);color:#fff4e0;border-color:#5e160e;box-shadow:0 3px 0 #5e160e}
+.btn.dis{opacity:.45;pointer-events:none}
+.btn small{display:block;font-size:13px;color:#7a5a3a;margin-top:2px}
+.btn.red small{color:#ffd9c8}
+.seal{display:inline-block;border:2px solid #b23a2a;color:#b23a2a;padding:1px 6px;border-radius:4px;font-size:13px;transform:rotate(-6deg)}
+.title-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.logo{font-size:60px;writing-mode:vertical-rl;letter-spacing:10px;font-weight:bold;color:#2b2118;text-shadow:3px 3px 0 #c9a76b;margin-bottom:10px}
+.sub{font-size:18px;color:#6b3a1a;margin:8px 0 24px;letter-spacing:3px}
+.rank{font-size:16px;margin:4px 0 14px;color:#6b3a1a}
+.map{position:relative;padding:6px 0 30px}
+.station{display:flex;align-items:center;margin:12px 0;padding:12px;border-radius:12px;background:#fbf4e3cc;border:2px solid #8b5a2b;cursor:pointer;position:relative}
+.station .no{width:54px;height:54px;border-radius:50%;background:#2b2118;color:#f4e6c6;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-right:12px;font-weight:bold}
+.station .nm{font-size:21px;font-weight:bold}
+.station .ds{font-size:13px;color:#7a5a3a;margin-top:2px}
+.stars{color:#c8902a;font-size:15px;letter-spacing:1px}
+.bar{height:10px;background:#00000018;border-radius:6px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b23a2a,#e07a3a);transition:width .3s}
+.card{background:#fffaf0;border:2px solid #8b5a2b;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 4px 10px #6b3a1a22;font-size:17px;line-height:1.75}
+.card h3{font-size:20px;color:#9b2a1e;margin-bottom:8px;border-bottom:1px dashed #8b5a2b66;padding-bottom:6px}
+.card b{color:#9b2a1e}
+.mask{background:#2b2118;color:#2b2118;border-radius:3px;padding:0 2px;cursor:pointer;transition:all .2s}
+.mask.show{background:#f3d9a0;color:#9b2a1e}
+.q{font-size:20px;line-height:1.6;margin:8px 0 14px;min-height:64px}
+.opt{display:block;width:100%;padding:12px 14px;margin:8px 0;border:2px solid #8b5a2b;border-radius:10px;background:#fffaf0;font-size:18px;text-align:left;cursor:pointer;font-family:inherit;color:#2b2118}
+.opt.ok{background:#cfe8c0;border-color:#3d7a2a}
+.opt.no{background:#f3c0b8;border-color:#9b2a1e}
+.arena{height:200px;position:relative;margin-bottom:6px;flex-shrink:0}
+.hp{display:flex;align-items:center;gap:6px;font-size:14px}
+.hp .bar{flex:1;height:12px}
+.foe{position:absolute;left:50%;top:40px;transform:translateX(-50%);font-size:80px;transition:transform .15s}
+.foe.hit{animation:hit .35s}
+@keyframes hit{0%,100%{transform:translateX(-50%)}25%{transform:translateX(-62%) rotate(-8deg)}75%{transform:translateX(-38%) rotate(8deg)}}
+.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.float{position:absolute;font-size:28px;font-weight:bold;color:#b23a2a;pointer-events:none;animation:fl 1s forwards;z-index:9}
+@keyframes fl{to{transform:translateY(-60px);opacity:0}}
+.exp{background:#f6ecd6;border-left:4px solid #b23a2a;padding:8px 10px;font-size:15px;line-height:1.6;margin:8px 0;border-radius:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:62px;padding:8px;border:2px solid #8b5a2b;border-radius:10px;background:#fffaf0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;cursor:pointer;line-height:1.3}
+.tile.a{background:#e9dcc0}
+.tile.sel{background:#f3d9a0;border-color:#b23a2a;transform:scale(1.04)}
+.tile.done{visibility:hidden}
+.tile.bad{background:#f3c0b8}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0;min-height:52px}
+.slot{width:42px;height:46px;border-bottom:3px solid #6b3a1a;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9b2a1e}
+.chars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ch{width:48px;height:48px;border:2px solid #6b3a1a;border-radius:8px;background:#fffaf0;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #6b3a1a}
+.ch.used{opacity:.2;pointer-events:none}
+.big{font-size:26px;text-align:center;line-height:1.5;margin:10px 0;color:#2b2118}
+.center{text-align:center}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#2b2118ee;color:#f4e6c6;padding:16px 26px;border-radius:12px;font-size:20px;z-index:99;text-align:center;pointer-events:none;animation:tin .25s}
+@keyframes tin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.big-star{font-size:54px;color:#c8902a;text-align:center;letter-spacing:6px;margin:10px 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#2b2118;color:#f4e6c6;font-size:13px;margin-right:4px}
+.timer{font-size:18px;color:#9b2a1e;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="bg" width="450" height="900"></canvas><div id="view"></div></div>
+<script>
+/* ================= 题库与知识数据（可自由增删） =================
+ cards: 知识卷轴，{ }内为可点击遮挡的关键词
+ quiz : [题干, 正确答案, 干扰1, 干扰2, 干扰3, 解析]
+ pairs: [作家/概念, 作品/对应]   —— 用于连连看，也会自动生成"作者是谁"题
+ verses:[上句, 下句, 出处, 白话解释]      —— 用于名句拼字
+=================================================================*/
+const ERAS = [
+{n:'先秦',k:'先',sub:'第一编 · 先秦文学',foe:'混沌',
+cards:[
+{t:'上古神话',c:'代表神话有{精卫填海}、{女娲补天}、{后羿射日}、{夸父逐日}、鲧禹治水等。保存古代神话最多的典籍是{《山海经》}。神话是中国文学的源头，为后世文学提供了题材与浪漫精神。'},
+{t:'《诗经》',c:'我国第一部{诗歌总集}，收录{西周初年}至{春秋中叶}约五百年间诗歌{305}篇，先秦称"诗"或"诗三百"，汉代尊为"经"。按音乐分为{风、雅、颂}三部分，其中{十五国风}是精华。主要表现手法为{赋、比、兴}，与风雅颂合称"{六义}"。汉代传诗有齐、鲁、韩、毛四家，今存{毛诗}。开创了{现实主义}传统。'},
+{t:'屈原与楚辞',c:'{屈原}，名平，战国楚人，我国第一位伟大的爱国诗人。代表作{《离骚》}是古代最长的抒情诗，开创了"{香草美人}"的比兴传统；另有{《九歌》}、{《天问》}、《九章》等。楚辞运用楚地方言声韵，多用"{兮}"字。西汉{刘向}辑录为《楚辞》。{宋玉}《九辩》开"悲秋"主题。《诗经》与《离骚》并称"{风骚}"，楚辞开创{浪漫主义}传统。'},
+{t:'历史散文',c:'{《尚书》}是最早的历史文献汇编；{《春秋》}是第一部编年体史书，寓褒贬于用字，称"{春秋笔法}"；{《左传》}长于描写{战争}与辞令；{《国语》}是第一部{国别体}史书；{《战国策》}长于铺陈辞令、纵横捭阖，由西汉{刘向}编订。'},
+{t:'诸子散文',c:'{《论语》}是语录体，由孔子弟子及再传弟子编成；{《孟子》}气势充沛、长于论辩、善用譬喻；{《庄子》}"寓言十九"，想象奇幻，代表篇有{《逍遥游》}；{《荀子》}有《劝学》，论说体成熟；{《韩非子》}峻峭犀利，多寓言如"{守株待兔}"；{《老子》}五千言，韵散结合。'}],
+quiz:[
+['我国第一部诗歌总集是','《诗经》','《楚辞》','《乐府诗集》','《玉台新咏》','《诗经》收诗305篇，是第一部诗歌总集。'],
+['《诗经》共收诗歌多少篇','305篇','300篇','311篇','350篇','今存305篇，另有6篇笙诗有目无辞，故也有311篇之说，但通行答案为305篇。'],
+['《诗经》按音乐分为哪三部分','风、雅、颂','赋、比、兴','诗、书、礼','国、小、大','风雅颂按音乐分，赋比兴是表现手法，合称六义。'],
+['"香草美人"的比兴传统由谁开创','屈原','宋玉','庄子','司马相如','屈原在《离骚》中以香草喻高洁，以美人喻君王或理想。'],
+['我国古代最长的抒情诗是','《离骚》','《孔雀东南飞》','《九辩》','《长恨歌》','《离骚》约2400余字，是古代最长的抒情诗。'],
+['第一部国别体史书是','《国语》','《战国策》','《左传》','《春秋》','《国语》分国记事，是第一部国别体史书。'],
+['长于描写战争的先秦史书是','《左传》','《尚书》','《国语》','《论语》','《左传》写城濮之战、崤之战等，场面生动。'],
+['"寓言十九"、想象奇幻的先秦诸子著作是','《庄子》','《孟子》','《韩非子》','《荀子》','《庄子》大量运用寓言，汪洋恣肆。'],
+['保存古代神话最多的典籍是','《山海经》','《淮南子》','《穆天子传》','《搜神记》','《山海经》保存了精卫、夸父等大量神话。'],
+['"风骚"中的"骚"指的是','《离骚》','《九辩》','《骚体赋》','《楚辞章句》','风指《诗经》国风，骚指屈原《离骚》。'],
+['辑录《楚辞》的是西汉的','刘向','王逸','司马迁','班固','刘向辑录《楚辞》，东汉王逸作《楚辞章句》。'],
+['开"悲秋"主题先河的作品是','宋玉《九辩》','屈原《九歌》','屈原《天问》','枚乘《七发》','《九辩》"悲哉秋之为气也"开悲秋传统。']],
+pairs:[['屈原','《离骚》'],['宋玉','《九辩》'],['孔子弟子','《论语》'],['庄周','《逍遥游》'],['荀况','《劝学》'],['刘向编订','《战国策》'],['左丘明(相传)','《左传》'],['韩非','守株待兔']],
+verses:[["关关雎鸠", "在河之洲", "《诗经·关雎》", "雎鸠在河中的小洲上关关鸣叫。"], ["蒹葭苍苍", "白露为霜", "《诗经·蒹葭》", "河边芦苇长得茂盛，清晨的露水已凝成霜。"], ["路漫漫其修远兮", "吾将上下而求索", "屈原《离骚》", "前面的路漫长而遥远，我要到处探寻心中的理想。"], ["长太息以掩涕兮", "哀民生之多艰", "屈原《离骚》", "我长叹着擦去眼泪，为百姓生活的艰难而悲伤。"], ["学而时习之", "不亦说乎", "《论语》", "学了知识，再按时温习、实践，不也很快乐吗？“说”读 yuè，同“悦”。"], ["青，取之于蓝", "而青于蓝", "《荀子·劝学》", "靛青从蓝草中提取，颜色却比蓝草更深。比喻人能通过学习超越前人。"]]},
+
+{n:'秦汉',k:'汉',sub:'第二编 · 秦汉文学',foe:'焚简',
+cards:[
+{t:'秦代与汉初散文',c:'秦代文学以{李斯}《谏逐客书》为代表。汉初政论散文以{贾谊}{《过秦论》}最著名，总结秦亡教训"{仁义不施而攻守之势异也}"；{晁错}有《论贵粟疏》。'},
+{t:'汉赋',c:'{贾谊}《吊屈原赋》《鵩鸟赋》为骚体赋代表；{枚乘}{《七发》}标志着汉大赋的正式形成；{司马相如}{《子虚赋》}{《上林赋》}是汉大赋的典范，被称"{劝百讽一}"；东汉{班固}《两都赋》、{张衡}《二京赋》；张衡{《归田赋》}开抒情小赋先河。汉赋四大家：司马相如、扬雄、班固、张衡。'},
+{t:'司马迁与《史记》',c:'{司马迁}著{《史记》}，是我国第一部{纪传体通史}，记事起于黄帝，止于汉武帝，共{130}篇，包括十二本纪、十表、八书、三十世家、{七十列传}。鲁迅誉为"{史家之绝唱，无韵之离骚}"。名篇有《项羽本纪》《廉颇蔺相如列传》等。'},
+{t:'班固与《汉书》',c:'东汉{班固}著{《汉书》}，是我国第一部{纪传体断代史}，与《史记》并称"史汉"、"班马"。'},
+{t:'汉乐府',c:'汉武帝时设立{乐府}机构采集民歌。汉乐府"{感于哀乐，缘事而发}"，以叙事为主。{《孔雀东南飞》}原题《古诗为焦仲卿妻作》，是古代最长的{叙事诗}，与北朝{《木兰诗》}合称"{乐府双璧}"。另有《陌上桑》《十五从军征》《长歌行》等。宋代{郭茂倩}编《乐府诗集》。'},
+{t:'《古诗十九首》',c:'东汉末年无名氏文人所作，最早见于南朝萧统{《昭明文选》}。标志着{五言诗}的成熟，刘勰称之"{五言之冠冕}"，钟嵘称"{一字千金}"。主题多为游子思妇、人生短促。'}],
+quiz:[
+['我国第一部纪传体通史是','《史记》','《汉书》','《左传》','《资治通鉴》','《史记》起于黄帝止于汉武帝，为纪传体通史。'],
+['我国第一部纪传体断代史是','《汉书》','《史记》','《后汉书》','《三国志》','班固《汉书》专记西汉一代。'],
+['鲁迅称《史记》为"史家之绝唱"，下句是','无韵之离骚','有韵之春秋','千古之文章','百代之楷模','"史家之绝唱，无韵之离骚"出自《汉文学史纲要》。'],
+['标志汉大赋正式形成的作品是','枚乘《七发》','司马相如《子虚赋》','贾谊《鵩鸟赋》','张衡《二京赋》','《七发》以主客问答铺陈，标志汉大赋形成。'],
+['开抒情小赋先河的是','张衡《归田赋》','班固《两都赋》','贾谊《吊屈原赋》','扬雄《甘泉赋》','《归田赋》篇幅短小，抒写归隐之情。'],
+['《史记》共多少篇','130篇','100篇','120篇','150篇','十二本纪、十表、八书、三十世家、七十列传，共130篇。'],
+['"乐府双璧"是指《孔雀东南飞》和','《木兰诗》','《陌上桑》','《长恨歌》','《敕勒歌》','《孔雀东南飞》与北朝《木兰诗》合称乐府双璧。'],
+['被刘勰称为"五言之冠冕"的是','《古诗十九首》','《孔雀东南飞》','曹植诗','陶渊明诗','《文心雕龙·明诗》称其"五言之冠冕"。'],
+['汉乐府的特点是"感于哀乐"，下句是','缘事而发','发乎情性','文以载道','独抒性灵','语出《汉书·艺文志》。'],
+['"劝百讽一"常用来评价','汉大赋','楚辞','汉乐府','唐传奇','汉大赋铺陈夸饰，讽谏之意很少，故称劝百讽一。'],
+['《过秦论》的作者是','贾谊','晁错','李斯','司马迁','贾谊《过秦论》总结秦亡教训。'],
+['宋代编《乐府诗集》的是','郭茂倩','欧阳修','萧统','徐陵','郭茂倩《乐府诗集》是收录乐府最完备的总集。']],
+pairs:[['司马迁','《史记》'],['班固','《汉书》'],['贾谊','《过秦论》'],['枚乘','《七发》'],['司马相如','《子虚赋》'],['张衡','《归田赋》'],['李斯','《谏逐客书》'],['晁错','《论贵粟疏》']],
+verses:[["少壮不努力", "老大徒伤悲", "汉乐府《长歌行》", "年轻时不努力，到老了只能白白伤心。"], ["孔雀东南飞", "五里一徘徊", "《孔雀东南飞》", "孔雀向东南飞去，每飞五里就徘徊一阵，舍不得离开。"], ["人固有一死", "或重于泰山", "司马迁《报任安书》", "人终究都要死，有些人的死比泰山还重，意义重大。"], ["行行重行行", "与君生别离", "《古诗十九首》", "你走啊走啊，越走越远，我们从此活生生地分开了。"], ["迢迢牵牛星", "皎皎河汉女", "《古诗十九首》", "远处是牵牛星，银河那边闪着亮光的是织女星。"]]},
+
+{n:'魏晋南北朝',k:'晋',sub:'第三编 · 魏晋南北朝文学',foe:'清谈',
+cards:[
+{t:'建安文学',c:'"三曹"{曹操、曹丕、曹植}与"{建安七子}"共同开创慷慨悲凉的"{建安风骨}"。曹操《观沧海》《短歌行》；{曹丕}{《燕歌行》}是现存最早完整的{七言诗}，{《典论·论文》}是第一篇文学批评专论；{曹植}"骨气奇高，词采华茂"，有{《洛神赋》}《白马篇》。{王粲}《登楼赋》，被称"七子之冠冕"。'},
+{t:'正始与两晋',c:'正始文学以"竹林七贤"中的{阮籍}、{嵇康}为代表，阮籍有{《咏怀诗》}八十二首。西晋有"三张二陆两潘一左"，{左思}{《咏史》}八首，被称"{左思风力}"；{陆机}{《文赋》}是重要文论。东晋{玄言诗}盛行，"理过其辞，淡乎寡味"。'},
+{t:'陶渊明',c:'{陶渊明}，名潜，东晋诗人，开创{田园诗}，钟嵘称他为"{古今隐逸诗人之宗}"。代表作有{《归园田居》}、{《饮酒》}、{《桃花源记》}、{《归去来兮辞》}、《五柳先生传》。风格平淡自然。'},
+{t:'南朝诗歌',c:'{谢灵运}开创{山水诗}，"池塘生春草"；{鲍照}{《拟行路难》}发展了七言歌行；齐武帝永明年间形成"{永明体}"，{沈约}提出"{四声八病}"，为近体诗奠基；{谢朓}称"小谢"；梁陈盛行{宫体诗}，《玉台新咏》由{徐陵}编。{庾信}由南入北，有{《哀江南赋》}，杜甫称"庾信文章老更成"。'},
+{t:'小说与民歌',c:'志怪小说代表{干宝}{《搜神记》}；志人小说代表{刘义庆}{《世说新语》}。南朝民歌以{《西洲曲》}为代表，清丽缠绵；北朝民歌有{《木兰诗》}、{《敕勒歌》}，刚健质朴。'},
+{t:'文学批评',c:'{刘勰}{《文心雕龙》}体大思精，是第一部系统的文学理论巨著；{钟嵘}{《诗品》}专论{五言诗}，分上中下三品；{萧统}编{《文选》}（昭明文选），是现存最早的诗文总集。'}],
+quiz:[
+['现存最早完整的七言诗是','曹丕《燕歌行》','曹植《白马篇》','鲍照《拟行路难》','张衡《四愁诗》','曹丕《燕歌行》是现存最早的完整七言诗。'],
+['我国第一篇文学批评专论是','《典论·论文》','《文赋》','《文心雕龙》','《诗品》','曹丕《典论·论文》提出"文章经国之大业"。'],
+['被钟嵘称为"古今隐逸诗人之宗"的是','陶渊明','谢灵运','阮籍','嵇康','钟嵘《诗品》评陶渊明语。'],
+['开创山水诗的诗人是','谢灵运','谢朓','陶渊明','鲍照','谢灵运是山水诗派开创者。'],
+['提出"四声八病"说的是','沈约','刘勰','钟嵘','萧统','沈约等人创永明体，讲求声律。'],
+['专论五言诗、分上中下三品的是','《诗品》','《文心雕龙》','《文赋》','《典论·论文》','钟嵘《诗品》。'],
+['志人小说的代表作是','《世说新语》','《搜神记》','《博物志》','《西京杂记》','刘义庆《世说新语》记魏晋名士言行。'],
+['现存最早的诗文总集是','《文选》','《玉台新咏》','《乐府诗集》','《全唐诗》','萧统《昭明文选》。'],
+['"建安风骨"的风格特点是','慷慨悲凉','平淡自然','绮靡浮艳','清空骚雅','建安诗歌反映乱世，慷慨悲凉。'],
+['写《咏怀诗》八十二首的是','阮籍','嵇康','左思','陆机','阮籍《咏怀诗》隐晦曲折。'],
+['杜甫说"庾信文章老更成"，庾信的名作是','《哀江南赋》','《登楼赋》','《洛神赋》','《芜城赋》','庾信晚年羁留北朝作《哀江南赋》。'],
+['《敕勒歌》属于','北朝民歌','南朝民歌','汉乐府','建安诗歌','"天苍苍，野茫茫"，北朝民歌。']],
+pairs:[['曹植','《洛神赋》'],['陶渊明','《桃花源记》'],['刘勰','《文心雕龙》'],['钟嵘','《诗品》'],['干宝','《搜神记》'],['刘义庆','《世说新语》'],['萧统','《文选》'],['陆机','《文赋》'],['庾信','《哀江南赋》'],['左思','《咏史》']],
+verses:[["对酒当歌", "人生几何", "曹操《短歌行》", "面对美酒，应当放声歌唱。人生能有多长呢？"], ["本是同根生", "相煎何太急", "曹植《七步诗》", "豆子和豆秆本是同根生，何必急着煎熬对方？借此质问兄弟为何彼此相逼。"], ["采菊东篱下", "悠然见南山", "陶渊明《饮酒》", "在东边的篱笆下采菊，不经意间看见了远处的南山。"], ["天苍苍，野茫茫", "风吹草低见牛羊", "《敕勒歌》", "天空辽阔，草原无边。风吹低了牧草，露出成群的牛羊。"], ["池塘生春草", "园柳变鸣禽", "谢灵运《登池上楼》", "池塘边长出了春草，园中柳树上鸣叫的鸟儿也换了种类。"], ["老骥伏枥", "志在千里", "曹操《龟虽寿》", "老马虽然伏在马槽边，心里仍想着驰骋千里。比喻人老了仍有远大志向。"]]},
+
+{n:'隋唐五代',k:'唐',sub:'第四编 · 隋唐五代文学',foe:'诗魔',
+cards:[
+{t:'初唐诗坛',c:'"{初唐四杰}"：{王勃、杨炯、卢照邻、骆宾王}，王勃有《滕王阁序》。{陈子昂}倡导"{汉魏风骨}"和"兴寄"，作{《登幽州台歌》}。{沈佺期、宋之问}使五七言律诗定型。{张若虚}{《春江花月夜》}被誉为"孤篇横绝，竟为大家"。'},
+{t:'盛唐诗坛',c:'山水田园诗派代表{王维、孟浩然}，苏轼评王维"{诗中有画，画中有诗}"；边塞诗派代表{高适、岑参}，{王昌龄}被称"{七绝圣手}"。{李白}号青莲居士，"{诗仙}"，浪漫主义高峰，代表作《蜀道难》《将进酒》；{杜甫}号少陵野老，"{诗圣}"，其诗称"{诗史}"，风格{沉郁顿挫}，代表作"三吏""三别"。'},
+{t:'中唐诗坛',c:'{白居易}与{元稹}倡导{新乐府运动}，主张"{文章合为时而著，歌诗合为事而作}"，白居易有{《长恨歌》}{《琵琶行》}。韩孟诗派以{韩愈}、{孟郊}为代表，追求奇崛；{李贺}称"{诗鬼}"；{刘禹锡}称"诗豪"；柳宗元《江雪》。'},
+{t:'古文运动',c:'中唐{韩愈}、{柳宗元}领导{古文运动}，反对骈文，主张"{文以明道}"。韩愈有《师说》《马说》，被苏轼誉为"{文起八代之衰}"；柳宗元有{《永州八记》}、《捕蛇者说》。'},
+{t:'晚唐诗坛',c:'{李商隐}与{杜牧}合称"{小李杜}"。李商隐擅长{无题诗}，深情绵邈；杜牧长于七绝，有{《阿房宫赋》}。{皮日休}、陆龟蒙继承新乐府精神。'},
+{t:'唐传奇与五代词',c:'唐传奇是文言小说成熟的标志：{元稹}{《莺莺传》}、白行简{《李娃传》}、李朝威{《柳毅传》}、沈既济{《枕中记》}、李公佐{《南柯太守传》}。{温庭筠}为"{花间鼻祖}"，后蜀{赵崇祚}编{《花间集》}，是第一部文人词总集。南唐后主{李煜}，王国维称其"{变伶工之词而为士大夫之词}"。'}],
+quiz:[
+['被称为"诗圣"的是','杜甫','李白','王维','白居易','杜甫诗反映社会现实，被称诗圣，其诗为诗史。'],
+['"诗中有画，画中有诗"是苏轼评价','王维','孟浩然','李白','柳宗元','苏轼《书摩诘蓝田烟雨图》。'],
+['被称为"七绝圣手"的是','王昌龄','王之涣','岑参','杜牧','王昌龄七绝成就最高，如《出塞》。'],
+['新乐府运动的倡导者是','白居易、元稹','韩愈、柳宗元','李白、杜甫','王维、孟浩然','白居易、元稹倡导新乐府运动。'],
+['古文运动的领导者是','韩愈、柳宗元','欧阳修、苏轼','白居易、元稹','陈子昂、张九龄','中唐韩柳领导古文运动。'],
+['被称为"诗鬼"的诗人是','李贺','李商隐','孟郊','贾岛','李贺诗想象诡奇，称诗鬼。'],
+['"小李杜"指的是','李商隐、杜牧','李白、杜甫','李贺、杜牧','李煜、杜荀鹤','晚唐李商隐与杜牧并称小李杜。'],
+['被称为"花间鼻祖"的是','温庭筠','韦庄','李煜','冯延巳','温庭筠词风秾艳，为花间派鼻祖。'],
+['第一部文人词总集是','《花间集》','《尊前集》','《云谣集》','《阳春集》','后蜀赵崇祚编《花间集》。'],
+['苏轼称"文起八代之衰"的是','韩愈','柳宗元','欧阳修','陈子昂','苏轼《潮州韩文公庙碑》。'],
+['倡导"汉魏风骨"、写《登幽州台歌》的是','陈子昂','王勃','张九龄','骆宾王','陈子昂是唐诗革新先驱。'],
+['《莺莺传》的作者是','元稹','白行简','李朝威','沈既济','元稹《莺莺传》是《西厢记》故事源头。'],
+['"孤篇横绝，竟为大家"评价的是','《春江花月夜》','《登幽州台歌》','《长恨歌》','《滕王阁序》','张若虚仅存二首诗，以《春江花月夜》名世。'],
+['被称为"诗豪"的是','刘禹锡','白居易','韩愈','孟郊','白居易称刘禹锡为诗豪。']],
+pairs:[['李白','《蜀道难》'],['杜甫','"三吏""三别"'],['白居易','《琵琶行》'],['王勃','《滕王阁序》'],['柳宗元','《永州八记》'],['杜牧','《阿房宫赋》'],['张若虚','《春江花月夜》'],['韩愈','《师说》'],['李朝威','《柳毅传》'],['赵崇祚','《花间集》'],['李公佐','《南柯太守传》'],['沈既济','《枕中记》']],
+verses:[["前不见古人", "后不见来者", "陈子昂《登幽州台歌》", "回望过去，见不到古代的贤明君主；放眼未来，也见不到后世的明君。"], ["海内存知己", "天涯若比邻", "王勃《送杜少府之任蜀州》", "只要世上有知心朋友，哪怕远在天边，也像住在隔壁一样亲近。"], ["会当凌绝顶", "一览众山小", "杜甫《望岳》", "我一定要登上泰山顶峰，俯瞰群山，那时它们都会显得很小。"], ["同是天涯沦落人", "相逢何必曾相识", "白居易《琵琶行》", "我们都是漂泊异乡、遭遇不幸的人，今天相遇，又何必在意从前认不认识呢？"], ["春蚕到死丝方尽", "蜡炬成灰泪始干", "李商隐《无题》", "春蚕到死才吐完丝，蜡烛烧成灰才流尽蜡泪。“丝”谐音“思”，写思念至死不尽。"], ["问君能有几多愁", "恰似一江春水向东流", "李煜《虞美人》", "要问我心里有多少忧愁，就像满江春水滚滚东流，无穷无尽。"], ["天生我材必有用", "千金散尽还复来", "李白《将进酒》", "上天给我的才华一定有用，千金花光了也能再挣回来。"], ["大漠孤烟直", "长河落日圆", "王维《使至塞上》", "辽阔的沙漠里，一缕烟笔直升起；绵延的黄河边，落日又大又圆。"]]},
+
+{n:'宋代',k:'宋',sub:'第五编 · 宋代文学',foe:'词妖',
+cards:[
+{t:'北宋前期',c:'宋初{西昆体}以杨亿为代表，追摹李商隐。{柳永}大量创作{慢词}，多写市井与羁旅，"{凡有井水饮处，即能歌柳词}"，有《雨霖铃》。{晏殊}、{晏几道}父子与{欧阳修}继承南唐词风。'},
+{t:'诗文革新运动',c:'{欧阳修}领导北宋{诗文革新运动}，有《醉翁亭记》。"{唐宋八大家}"：唐代{韩愈、柳宗元}，宋代{欧阳修、苏洵、苏轼、苏辙、王安石、曾巩}。{王安石}有《泊船瓜洲》"春风又绿江南岸"。'},
+{t:'苏轼',c:'{苏轼}号{东坡居士}，北宋文学成就最高者。"{以诗为词}"，开创{豪放词}风，有{《念奴娇·赤壁怀古》}《水调歌头》；散文有{《赤壁赋》}；诗与黄庭坚并称"{苏黄}"，词与辛弃疾并称"{苏辛}"。'},
+{t:'江西诗派与婉约词',c:'{黄庭坚}是{江西诗派}开山之祖，主张"{点铁成金}""夺胎换骨"；"一祖三宗"：祖{杜甫}，宗黄庭坚、陈师道、陈与义。{周邦彦}是格律词派集大成者；{秦观}婉约，有《鹊桥仙》。{李清照}号易安居士，作{《词论》}提出词"{别是一家}"，称"易安体"。'},
+{t:'南宋诗词',c:'{陆游}号放翁，存诗{九千余首}，爱国诗人，有《示儿》。"{中兴四大诗人}"：尤袤、{杨万里}（诚斋体）、{范成大}、陆游。{辛弃疾}"{以文为词}"，豪放词集大成者。{姜夔}词风"{清空骚雅}"。{文天祥}有{《过零丁洋》}《正气歌》。南宋后期有{江湖诗派}与"永嘉四灵"。宋代{话本}兴起，为白话小说奠基。'}],
+quiz:[
+['大量创作慢词、"凡有井水饮处，即能歌柳词"的是','柳永','晏殊','秦观','周邦彦','柳永是第一个大量写慢词的词人。'],
+['"以诗为词"、开创豪放词风的是','苏轼','辛弃疾','柳永','欧阳修','苏轼扩大词的题材，开创豪放词。'],
+['"以文为词"的豪放词人是','辛弃疾','苏轼','陆游','姜夔','辛弃疾以散文句法入词。'],
+['江西诗派的开山之祖是','黄庭坚','陈师道','陈与义','杜甫','黄庭坚是江西诗派开创者，杜甫为"一祖"。'],
+['提出词"别是一家"的是','李清照','苏轼','周邦彦','张炎','李清照《词论》。'],
+['领导北宋诗文革新运动的是','欧阳修','苏轼','王安石','范仲淹','欧阳修为北宋文坛领袖。'],
+['唐宋八大家中唐代有几位','两位','三位','一位','四位','唐代韩愈、柳宗元，宋代六位。'],
+['下列不属于唐宋八大家的是','黄庭坚','曾巩','苏辙','王安石','八大家：韩柳欧三苏王曾。'],
+['"诚斋体"的创立者是','杨万里','范成大','陆游','尤袤','杨万里号诚斋。'],
+['存诗九千余首的南宋诗人是','陆游','杨万里','范成大','辛弃疾','陆游是存诗最多的古代诗人之一。'],
+['词风"清空骚雅"的是','姜夔','吴文英','周邦彦','张炎','姜夔词清空骚雅。'],
+['宋初追摹李商隐的诗派是','西昆体','江西诗派','江湖诗派','永嘉四灵','杨亿编《西昆酬唱集》。'],
+['"点铁成金""夺胎换骨"出自','黄庭坚','苏轼','严羽','杨万里','黄庭坚诗论主张。']],
+pairs:[['柳永','《雨霖铃》'],['欧阳修','《醉翁亭记》'],['苏轼','《赤壁赋》'],['李清照','《词论》'],['陆游','《示儿》'],['文天祥','《过零丁洋》'],['秦观','《鹊桥仙》'],['辛弃疾','《永遇乐·京口北固亭怀古》'],['范仲淹','《岳阳楼记》'],['王安石','《泊船瓜洲》']],
+verses:[["大江东去", "浪淘尽", "苏轼《念奴娇·赤壁怀古》", "长江向东奔流，浪涛仿佛把历代的杰出人物都冲走了。"], ["但愿人长久", "千里共婵娟", "苏轼《水调歌头》", "只愿亲人平安长寿，即使相隔千里，也能同赏一轮明月。“婵娟”在这里指月亮。"], ["人生自古谁无死", "留取丹心照汗青", "文天祥《过零丁洋》", "自古以来谁能不死？我愿把一片忠心留在史册上。“汗青”指史册。"], ["寻寻觅觅", "冷冷清清", "李清照《声声慢》", "我四处寻找，想找些安慰，周围却一片冷清。"], ["两情若是久长时", "又岂在朝朝暮暮", "秦观《鹊桥仙》", "两个人的感情如果经得起岁月考验，又何必早晚都守在一起呢？"], ["先天下之忧而忧", "后天下之乐而乐", "范仲淹《岳阳楼记》", "在天下人忧虑之前就先忧虑，等天下人都快乐了自己才享乐。"], ["山重水复疑无路", "柳暗花明又一村", "陆游《游山西村》", "山岭重叠，溪水曲折，正以为没路了，浓荫鲜花间又出现一座村庄。"], ["众里寻他千百度", "蓦然回首", "辛弃疾《青玉案·元夕》", "我在人群里找了那人千百回，忽然一回头……“蓦然”就是突然。"]]},
+
+{n:'辽金元',k:'元',sub:'第六编 · 辽金元文学',foe:'梨园怪',
+cards:[
+{t:'金代文学',c:'{元好问}是金代文学成就最高者，作{《论诗三十首》}，编{《中州集》}，名句"问世间，情是何物"。{董解元}作{《西厢记诸宫调》}（董西厢），为王实甫《西厢记》奠定基础。'},
+{t:'元杂剧体制',c:'元杂剧一般为"{一本四折}"，常加一个{楔子}；由{正末}主唱的称"末本"，由{正旦}主唱的称"旦本"。"元曲四大家"：{关汉卿、马致远、白朴、郑光祖}。'},
+{t:'元杂剧名作',c:'{关汉卿}{《窦娥冤》}是悲剧代表，另有《救风尘》《单刀会》；{王实甫}{《西厢记》}提出"{愿普天下有情的都成了眷属}"；{白朴}{《梧桐雨》}写唐明皇杨贵妃；{马致远}{《汉宫秋》}写昭君出塞；{纪君祥}{《赵氏孤儿》}是最早传入欧洲的中国戏剧；郑光祖有《倩女离魂》。'},
+{t:'元代散曲',c:'散曲分{小令}和{套数}。{马致远}{《天净沙·秋思》}被誉为"{秋思之祖}"；{张养浩}{《山坡羊·潼关怀古》}"兴，百姓苦；亡，百姓苦"；{睢景臣}《哨遍·高祖还乡》讽刺辛辣；后期有张可久、乔吉。'},
+{t:'南戏与元诗',c:'元末{高明}{《琵琶记》}被誉为"{南戏之祖}"（曲祖）。"四大南戏"为{荆、刘、拜、杀}（《荆钗记》《白兔记》《拜月亭》《杀狗记》）。元诗四大家：{虞集}、杨载、范梈、揭傒斯；元末{杨维桢}创"{铁崖体}"。'}],
+quiz:[
+['元杂剧的一般结构是','一本四折','一本五折','一本三折','一本八出','元杂剧通常一本四折，可加楔子。'],
+['《窦娥冤》的作者是','关汉卿','王实甫','马致远','白朴','关汉卿是元杂剧奠基人。'],
+['"愿普天下有情的都成了眷属"出自','《西厢记》','《牡丹亭》','《拜月亭》','《梧桐雨》','王实甫《西厢记》。'],
+['写昭君出塞的元杂剧是','《汉宫秋》','《梧桐雨》','《倩女离魂》','《赵氏孤儿》','马致远《汉宫秋》。'],
+['最早传入欧洲的中国戏剧是','《赵氏孤儿》','《窦娥冤》','《西厢记》','《琵琶记》','纪君祥《赵氏孤儿》18世纪传入法国。'],
+['被誉为"秋思之祖"的是','《天净沙·秋思》','《山坡羊·潼关怀古》','《九辩》','《秋声赋》','马致远小令。'],
+['被誉为"南戏之祖"的是','《琵琶记》','《荆钗记》','《拜月亭》','《牡丹亭》','高明《琵琶记》。'],
+['下列不属于"元曲四大家"的是','王实甫','关汉卿','马致远','郑光祖','四大家为关马郑白。'],
+['作《论诗三十首》的金代文学家是','元好问','董解元','虞集','杨维桢','元好问论诗绝句。'],
+['"董西厢"指的是','《西厢记诸宫调》','《西厢记》杂剧','《莺莺传》','《南西厢》','金代董解元作。'],
+['由正旦主唱的元杂剧称为','旦本','末本','净本','丑本','正末主唱为末本，正旦主唱为旦本。'],
+['"兴，百姓苦；亡，百姓苦"的作者是','张养浩','马致远','睢景臣','张可久','张养浩《山坡羊·潼关怀古》。']],
+pairs:[['关汉卿','《窦娥冤》'],['王实甫','《西厢记》'],['白朴','《梧桐雨》'],['马致远','《汉宫秋》'],['纪君祥','《赵氏孤儿》'],['高明','《琵琶记》'],['郑光祖','《倩女离魂》'],['元好问','《中州集》'],['杨维桢','铁崖体'],['睢景臣','《高祖还乡》']],
+verses:[["枯藤老树昏鸦", "小桥流水人家", "马致远《天净沙·秋思》", "黄昏时，乌鸦停在缠着枯藤的老树上；小桥下流水潺潺，旁边住着几户人家。"], ["夕阳西下", "断肠人在天涯", "马致远《天净沙·秋思》", "太阳向西沉落，思乡愁苦到了极点的游子还漂泊在远方。"], ["问世间，情是何物", "直教生死相许", "元好问《摸鱼儿》", "世上的爱情究竟是什么，竟让彼此相爱的大雁甘愿生死相随？"], ["兴，百姓苦", "亡，百姓苦", "张养浩《山坡羊》", "王朝兴盛，百姓受苦；王朝灭亡，百姓也受苦。"], ["碧云天黄花地", "西风紧北雁南飞", "王实甫《西厢记》", "蓝天上飘着云，遍地开满黄花。西风越刮越急，北方的大雁向南飞去。"]]},
+
+{n:'明代',k:'明',sub:'第七编 · 明代文学',foe:'书蠹',
+cards:[
+{t:'四大奇书',c:'{罗贯中}{《三国演义》}是第一部长篇{章回体历史演义}小说，"七实三虚"；{施耐庵}{《水浒传》}是英雄传奇的代表；{吴承恩}{《西游记》}是{神魔小说}的巅峰；{兰陵笑笑生}{《金瓶梅》}是第一部{文人独立创作}的长篇世情小说。'},
+{t:'短篇小说',c:'{冯梦龙}编"{三言}"：《喻世明言》《警世通言》《醒世恒言》；{凌濛初}著"{二拍}"：《初刻拍案惊奇》《二刻拍案惊奇》。抱瓮老人选编{《今古奇观》}。'},
+{t:'明代戏曲',c:'明中叶"三大传奇"：{李开先}{《宝剑记》}、{梁辰鱼}{《浣纱记》}（第一部用{昆腔}演出的传奇）、《鸣凤记》。{汤显祖}"临川四梦"以{《牡丹亭》}最著名，"{情不知所起，一往而深}"；{沈璟}为{吴江派}领袖，重格律，与汤显祖临川派相争。'},
+{t:'明代诗文流派',c:'明初{台阁体}（"三杨"）；{李东阳}为茶陵派领袖；{前七子}以李梦阳、何景明为首，{后七子}以李攀龙、王世贞为首，主张"{文必秦汉，诗必盛唐}"；{唐宋派}有{归有光}《项脊轩志》；{公安派}"三袁"以{袁宏道}为代表，主张"{独抒性灵，不拘格套}"；{竟陵派}钟惺、谭元春，追求"幽深孤峭"。'},
+{t:'思想与小品',c:'{李贽}提出"{童心说}"，影响公安派。晚明小品文兴盛，{张岱}有{《湖心亭看雪》}《陶庵梦忆》《西湖梦寻》。{徐霞客}有游记《徐霞客游记》。'}],
+quiz:[
+['第一部长篇章回体历史演义小说是','《三国演义》','《水浒传》','《东周列国志》','《隋唐演义》','罗贯中《三国演义》。'],
+['第一部文人独立创作的长篇小说是','《金瓶梅》','《西游记》','《水浒传》','《红楼梦》','兰陵笑笑生《金瓶梅》。'],
+['"三言"的编者是','冯梦龙','凌濛初','李渔','抱瓮老人','冯梦龙编《喻世明言》《警世通言》《醒世恒言》。'],
+['"二拍"的作者是','凌濛初','冯梦龙','蒲松龄','罗贯中','凌濛初《初刻/二刻拍案惊奇》。'],
+['"临川四梦"中最著名的是','《牡丹亭》','《紫钗记》','《南柯记》','《邯郸记》','汤显祖《牡丹亭》。'],
+['第一部用昆腔演出的传奇是','《浣纱记》','《宝剑记》','《鸣凤记》','《琵琶记》','梁辰鱼《浣纱记》。'],
+['主张"独抒性灵，不拘格套"的流派是','公安派','竟陵派','前七子','唐宋派','公安派袁宏道。'],
+['主张"文必秦汉，诗必盛唐"的是','前后七子','公安派','唐宋派','台阁体','前后七子倡导复古。'],
+['提出"童心说"的是','李贽','袁宏道','汤显祖','王守仁','李贽《童心说》。'],
+['吴江派的领袖是','沈璟','汤显祖','梁辰鱼','李开先','沈璟重格律。'],
+['《项脊轩志》的作者是','归有光','张岱','袁宏道','王世贞','归有光属唐宋派。'],
+['《西游记》属于哪类小说','神魔小说','世情小说','历史演义','英雄传奇','鲁迅称其为神魔小说。'],
+['"幽深孤峭"是哪个流派的风格','竟陵派','公安派','茶陵派','台阁体','钟惺、谭元春为代表。']],
+pairs:[['罗贯中','《三国演义》'],['施耐庵','《水浒传》'],['吴承恩','《西游记》'],['兰陵笑笑生','《金瓶梅》'],['汤显祖','《牡丹亭》'],['梁辰鱼','《浣纱记》'],['李开先','《宝剑记》'],['归有光','《项脊轩志》'],['张岱','《湖心亭看雪》'],['袁宏道','公安派'],['钟惺','竟陵派'],['冯梦龙','"三言"']],
+verses:[["滚滚长江东逝水", "浪花淘尽英雄", "杨慎《临江仙》", "长江水滚滚向东流，多少英雄都随着时光的流逝成为往事。"], ["情不知所起", "一往而深", "汤显祖《牡丹亭题词》", "不知爱情从什么时候开始，一旦动了情，感情就越来越深。"], ["原来姹紫嫣红开遍", "似这般都付与断井颓垣", "汤显祖《牡丹亭》", "原来满园鲜花争奇斗艳，可惜这样的美景竟无人欣赏，只伴着破井残墙。"], ["庭有枇杷树", "今已亭亭如盖矣", "归有光《项脊轩志》", "院子里有一棵枇杷树，如今已长得高高的，树冠像撑开的伞。树是亡妻去世那年种下的，见树更觉思念。"], ["粉骨碎身浑不怕", "要留清白在人间", "于谦《石灰吟》", "哪怕粉身碎骨也毫不害怕，只愿把清白留在人间。诗人借石灰表明自己的操守。"]]},
+
+{n:'清代',k:'清',sub:'第八编 · 清代文学',foe:'红楼魇',
+cards:[
+{t:'清代小说',c:'{曹雪芹}{《红楼梦》}原名{《石头记》}，是古典小说的巅峰，后四十回一般认为由{高鹗}续补；{吴敬梓}{《儒林外史》}是古代{讽刺小说}的高峰；{蒲松龄}{《聊斋志异》}是{文言短篇小说}集大成之作，"写鬼写妖高人一等"；{纪昀}{《阅微草堂笔记》}；{李汝珍}{《镜花缘》}；{文康}《儿女英雄传》。'},
+{t:'晚清谴责小说',c:'鲁迅称之为"{谴责小说}"，四大谴责小说：{李宝嘉}{《官场现形记》}、{吴趼人}{《二十年目睹之怪现状》}、{刘鹗}{《老残游记》}、{曾朴}{《孽海花》}。'},
+{t:'清代戏曲',c:'"{南洪北孔}"：{洪昇}{《长生殿》}写唐明皇杨贵妃；{孔尚任}{《桃花扇》}"{借离合之情，写兴亡之感}"。{李渔}《闲情偶寄》是重要戏曲理论。清中叶出现"{花雅之争}"，雅部指昆腔，花部指京腔、秦腔等地方戏，最终京剧形成。'},
+{t:'清代诗歌',c:'清初{钱谦益}、{吴伟业}，吴伟业{《圆圆曲》}称"{梅村体}"。诗学四说：{王士禛}"{神韵说}"、{沈德潜}"{格调说}"、{袁枚}"{性灵说}"、{翁方纲}"{肌理说}"。近代{龚自珍}{《己亥杂诗》}；{黄遵宪}倡"诗界革命"，主张"{我手写我口}"。'},
+{t:'清词与散文',c:'清词号称"中兴"：{纳兰性德}有《饮水词》，被誉为"北宋以来，一人而已"；{陈维崧}为{阳羡派}领袖；{朱彝尊}为{浙西词派}领袖；{张惠言}开创{常州词派}。散文以{桐城派}影响最大：{方苞}倡"{义法}"，{刘大櫆}继之，{姚鼐}主张{义理、考据、辞章}，编{《古文辞类纂》}。'}],
+quiz:[
+['《红楼梦》原名','《石头记》','《金玉缘》','《风月宝鉴》','《情僧录》','《石头记》为最通行原名，另有多名。'],
+['古代讽刺小说的高峰是','《儒林外史》','《官场现形记》','《镜花缘》','《聊斋志异》','吴敬梓《儒林外史》。'],
+['文言短篇小说集大成之作是','《聊斋志异》','《阅微草堂笔记》','《搜神记》','《今古奇观》','蒲松龄《聊斋志异》。'],
+['"南洪北孔"中"孔"的代表作是','《桃花扇》','《长生殿》','《牡丹亭》','《清忠谱》','孔尚任《桃花扇》。'],
+['"借离合之情，写兴亡之感"说的是','《桃花扇》','《长生殿》','《西厢记》','《琵琶记》','孔尚任语。'],
+['提出"性灵说"的清代诗人是','袁枚','王士禛','沈德潜','翁方纲','袁枚倡性灵说。'],
+['提出"神韵说"的是','王士禛','袁枚','沈德潜','翁方纲','王士禛（渔洋山人）。'],
+['桐城派的开创者是','方苞','姚鼐','刘大櫆','曾国藩','方苞提出"义法"。'],
+['《老残游记》的作者是','刘鹗','李宝嘉','吴趼人','曾朴','刘鹗。'],
+['"梅村体"的创立者是','吴伟业','钱谦益','王士禛','龚自珍','吴伟业号梅村。'],
+['倡导"诗界革命"，主张"我手写我口"的是','黄遵宪','龚自珍','梁启超','谭嗣同','黄遵宪。'],
+['常州词派的开创者是','张惠言','朱彝尊','陈维崧','纳兰性德','张惠言。'],
+['清代"花雅之争"中的"雅部"指','昆腔','京腔','秦腔','弋阳腔','雅部即昆山腔。'],
+['"四大谴责小说"不包括','《儒林外史》','《孽海花》','《官场现形记》','《老残游记》','《儒林外史》是讽刺小说。']],
+pairs:[['曹雪芹','《红楼梦》'],['吴敬梓','《儒林外史》'],['蒲松龄','《聊斋志异》'],['洪昇','《长生殿》'],['孔尚任','《桃花扇》'],['纪昀','《阅微草堂笔记》'],['李汝珍','《镜花缘》'],['李宝嘉','《官场现形记》'],['刘鹗','《老残游记》'],['吴伟业','《圆圆曲》'],['姚鼐','《古文辞类纂》'],['龚自珍','《己亥杂诗》'],['纳兰性德','《饮水词》'],['李渔','《闲情偶寄》']],
+verses:[["满纸荒唐言", "一把辛酸泪", "曹雪芹《红楼梦》", "纸上看似写满了荒唐故事，背后却饱含作者的辛酸和眼泪。"], ["落红不是无情物", "化作春泥更护花", "龚自珍《己亥杂诗》", "落花并非没有感情，它化成春泥，还能滋养新的花朵。"], ["我劝天公重抖擞", "不拘一格降人才", "龚自珍《己亥杂诗》", "我劝上天重新振作精神，不要只按一种标准选人，要让各种人才都能涌现。"], ["人生若只如初见", "何事秋风悲画扇", "纳兰性德《木兰花令》", "如果相处一直像初见时那么美好，怎么会像秋天被搁置的团扇那样，因失宠而悲伤呢？"], ["恸哭六军俱缟素", "冲冠一怒为红颜", "吴伟业《圆圆曲》", "全军穿着白色丧服痛哭，他却为了心爱的女子怒发冲冠。诗人借对比讽刺吴三桂。"], ["假作真时真亦假", "无为有处有还无", "曹雪芹《红楼梦》", "把假的当成真的，真的反倒成了假的；把没有的当成有的，有的反倒成了没有的。"]]}
+];
+
+const RANKS=['童生','秀才','举人','贡士','进士','探花','榜眼','状元'];
+
+/* ================= 存档与工具 ================= */
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const SAVE_KEY='wxcj_save_v1';
+let S=Object.assign({st:{},wrong:{},read:{},mute:false,mask:true,best:{}},JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(S))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a,n){return shuffle(a).slice(0,n)}
+function starStr(n,m=3){return '★'.repeat(n)+'☆'.repeat(Math.max(0,m-n))}
+let timers=[];function clearT(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]}
+function setStar(key,n){if((S.st[key]||0)<n)S.st[key]=n;save()}
+const MAX_STAR=ERAS.length*9+6;
+function totalStar(){return Object.values(S.st).reduce((a,b)=>a+b,0)}
+function rankName(){const t=totalStar();return RANKS[Math.min(7,Math.floor(t/MAX_STAR*7))]}
+
+/* 适配 */
+function fit(){const w=innerWidth,h=innerHeight,s=Math.min(w/450,h/900),st=$('#stage');
+ st.style.transform=`scale(${s})`;st.style.left=(w-450*s)/2+'px';st.style.top=(h-900*s)/2+'px'}
+addEventListener('resize',fit);fit();
+
+/* 音效 */
+let AC=null;
+function tone(f,d=.12,type='sine',v=.15,delay=0){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={ok(){tone(660,.1,'triangle');tone(990,.16,'triangle',.15,.08)},bad(){tone(180,.25,'sawtooth',.1)},
+ click(){tone(520,.05,'triangle',.08)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.12))},
+ lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'sine',.15,i*.15))}};
+function toggleSnd(){S.mute=!S.mute;save();const b=document.querySelectorAll('.snd');b.forEach(x=>x.textContent=S.mute?'静':'音')}
+
+function toast(t,ms=1100){const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#stage').appendChild(d);setTimeout(()=>d.remove(),ms)}
+function floatTxt(t,x,y,c){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';if(c)d.style.color=c;$('#stage').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function topBar(title,back){return `<div class="top"><button class="ib" onclick="SFX.click();${back}">‹</button><div class="t">${title}</div><button class="ib snd" onclick="toggleSnd()">${S.mute?'静':'音'}</button></div>`}
+function render(h){clearT();view.innerHTML=h}
+
+/* ================= 水墨背景 ================= */
+const bg=$('#bg'),bx=bg.getContext('2d');
+const petals=Array.from({length:14},()=>({x:Math.random()*450,y:Math.random()*900,r:2+Math.random()*3,v:.2+Math.random()*.4,s:Math.random()*6}));
+function drawMount(base,amp,col,seed){bx.fillStyle=col;bx.beginPath();bx.moveTo(0,900);
+ for(let x=0;x<=450;x+=6){const y=base-Math.abs(Math.sin(x*.012+seed))*amp-Math.sin(x*.05+seed*3)*amp*.15;bx.lineTo(x,y)}bx.lineTo(450,900);bx.fill()}
+function bgLoop(t){bx.clearRect(0,0,450,900);
+ bx.fillStyle='rgba(178,58,42,.18)';bx.beginPath();bx.arc(350,150,46,0,7);bx.fill();
+ drawMount(820,120,'rgba(60,45,30,.07)',1);drawMount(860,90,'rgba(60,45,30,.10)',2.5);drawMount(900,60,'rgba(43,33,24,.14)',4);
+ petals.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/1000+p.s)*.3;if(p.y>910){p.y=-10;p.x=Math.random()*450}
+  bx.fillStyle='rgba(190,80,70,.35)';bx.beginPath();bx.ellipse(p.x,p.y,p.r,p.r*.6,p.s+t/900,0,7);bx.fill()});
+ requestAnimationFrame(bgLoop)}
+requestAnimationFrame(bgLoop);
+
+/* ================= 首页 ================= */
+function home(){const wn=Object.keys(S.wrong).length;
+ render(`<div class="title-wrap">
+ <div class="logo">文心长卷</div>
+ <div class="sub">中国古代文学史 · 自由模式</div>
+ <div class="rank">当前功名：<span class="seal">${rankName()}</span>　累计 <b style="color:#c8902a">${totalStar()}</b> / ${MAX_STAR} 星</div>
+ <button class="btn red" onclick="SFX.click();mapView()">自由选学<small>先秦至晚清 · 八个时期任选</small></button>
+ <button class="btn" onclick="SFX.click();reviewWrong()">错题心魔<small>${wn?'尚有 '+wn+' 道错题待降服':'暂无错题，继续保持'}</small></button>
+ <div class="row"><button class="btn" onclick="SFX.click();speedGame()">朝代速判<small>60秒判朝代</small></button>
+ <button class="btn" onclick="SFX.click();examGame()">金殿殿试<small>二十题综合大考</small></button></div>
+ <div class="row"><button class="btn" style="font-size:15px" onclick="verseBook(-1)">名句赏读<small>原文与白话对照</small></button>
+ <button class="btn" style="font-size:15px" onclick="resetAll()">重置进度<small>清空存档</small></button></div>
+ </div>`)}
+function resetAll(){if(confirm('确定清空全部进度和错题吗？')){localStorage.removeItem(SAVE_KEY);S={st:{},wrong:{},read:{},mute:false,mask:true,best:{}};home()}}
+
+/* ================= 长卷地图 ================= */
+function mapView(){let h=topBar('自由选学','home()')+`<div class="body"><div class="map">`;
+ ERAS.forEach((e,i)=>{
+  h+=`<div class="station" onclick="SFX.click();eraMenu(${i})">
+  <div class="no">${e.k}</div><div style="flex:1"><div class="nm">${e.n}${S.read[i]?' <span class="seal">已研读</span>':''}</div>
+  <div class="ds">${e.sub}</div>
+  <div class="stars">斗${starStr(S.st[i+'_battle']||0)}　连${starStr(S.st[i+'_link']||0)}　句${starStr(S.st[i+'_verse']||0)}</div></div>
+  <div style="font-size:24px;color:#8b5a2b">›</div></div>`});
+ h+=`</div></div>`;render(h)}
+
+function eraMenu(i){const e=ERAS[i];
+ render(topBar(e.n+' · 自由研习','mapView()')+`<div class="body">
+ <div class="card center"><div style="font-size:15px;color:#7a5a3a">${e.sub}</div>
+ <div style="margin-top:6px">答题对手：<b>遗忘妖·${e.foe}</b></div>
+ <div style="font-size:14px;color:#7a5a3a">知识卷轴 ${e.cards.length} 卷 · 题库 ${e.quiz.length+e.pairs.length} 题 · 名句 ${e.verses.length} 句</div></div>
+ <button class="btn" onclick="SFX.click();readView(${i})">研读卷轴<small>点墨块揭开关键词</small></button>
+ <button class="btn red" onclick="SFX.click();battle(${i})">斗遗忘妖 ${starStr(S.st[i+'_battle']||0)}<small>答对攻击，答错掉血 · 自由练习</small></button>
+ <button class="btn" onclick="SFX.click();linkGame(${i})">作品连连看 ${starStr(S.st[i+'_link']||0)}<small>限时为作家找到代表作</small></button>
+ <button class="btn" onclick="SFX.click();verseGame(${i})">名句拼字 ${starStr(S.st[i+'_verse']||0)}<small>由上句拼出下句 · 可查看白话提示</small></button>
+ <button class="btn" onclick="verseBook(${i})">名句赏读<small>原文、出处与白话解释</small></button>
+ </div>`)}
+
+/* ================= 研读卷轴 ================= */
+const gloss={
+'寓言十九':'十句话中有九句是借别人的故事来讲道理。“十九”指十分之九。',
+'悲哉秋之为气也':'秋天的气息多么令人悲伤啊！',
+'香草美人':'借芬芳的草木比喻高洁品德，借美人寄托对贤君或理想的向往。',
+'赋、比、兴':'赋是直接铺叙，比是打比方，兴是先说别的事物，再引出要咏唱的内容。',
+'仁义不施而攻守之势异也':'秦不施行仁义，也没能适应从夺取天下到守住天下的形势变化。',
+'劝百讽一':'大篇幅描写奢华，劝人节制的话却很少，反而容易助长奢靡之风。',
+'史家之绝唱，无韵之离骚':'这部史书成就极高，虽不用韵，却像《离骚》一样感人。',
+'感于哀乐':'人们遇到具体的事，心中产生悲喜，便唱出来表达感情。',
+'五言之冠冕':'五言诗中最杰出的作品。',
+'一字千金':'每个字都极有价值，称赞用字精妙。',
+'建安风骨':'在动荡中写出抱负与悲愤，感情深沉，笔力刚健。',
+'骨气奇高，词采华茂':'诗文的气势格外挺拔，语言也丰富华美。',
+'七子之冠冕':'七位作家中最出色的一位。',
+'理过其辞，淡乎寡味':'讲道理多过了对语言的锤炼，读来平淡无味。',
+'古今隐逸诗人之宗':'历代隐居诗人学习的典范。',
+'池塘生春草':'池塘边长出了春天的新草。',
+'庾信文章老更成':'庾信越到晚年，诗文写得越成熟。',
+'文章经国之大业':'写文章是关系到治理国家的大事。',
+'天苍苍，野茫茫':'天空辽阔，草原一望无际。',
+'汉魏风骨':'像汉魏诗歌那样，感情真切，语言刚健有力。',
+'兴寄':'借眼前的景物引发感情，寄托自己的志向。',
+'孤篇横绝，竟为大家':'单凭这一篇出类拔萃的作品，就足以跻身名家。',
+'诗中有画，画中有诗':'读诗仿佛看见画面，看画也能感受到诗意。',
+'文章合为时而著，歌诗合为事而作':'文章应当回应时代的需要，诗歌应当为现实中的事情而写。',
+'文以明道':'用文章来阐明道理。',
+'文起八代之衰':'他的文章扭转了延续多个朝代的衰颓文风。',
+'变伶工之词而为士大夫之词':'词从供歌者演唱娱乐的曲辞，变成文人抒写自己人生感受的作品。',
+'凡有井水饮处，即能歌柳词':'凡是有人聚居的地方，就有人会唱柳永的词，形容流传极广。',
+'春风又绿江南岸':'春风又一次吹绿了长江南岸。',
+'以诗为词':'把诗的题材和写法带进词里。',
+'点铁成金':'把前人的普通语句改写得精彩。',
+'夺胎换骨':'借用前人的构思或表达，翻出新意。',
+'别是一家':'词有自己独特的音律和写法，不能完全照搬诗的写法。',
+'以文为词':'用散文的句式和语气来写词。',
+'清空骚雅':'语言清透空灵，情趣高雅。',
+'问世间，情是何物':'想问世上的人，爱情究竟是什么？',
+'愿普天下有情的都成了眷属':'希望世上所有相爱的人都能结为夫妻。',
+'兴，百姓苦；亡，百姓苦':'不管王朝兴盛还是灭亡，受苦的都是老百姓。',
+'七实三虚':'大部分取材于历史，也加入了一些虚构的故事。',
+'情不知所起，一往而深':'不知道爱情从何时开始，一旦动情，就越陷越深。',
+'文必秦汉，诗必盛唐':'写文章要以秦汉散文为榜样，写诗要效法盛唐诗人。',
+'独抒性灵，不拘格套':'写出自己真实独特的感受，不受固定格式束缚。',
+'幽深孤峭':'意境深远冷清，风格独特而峻拔。',
+'童心说':'写作要保持孩子般的真心，不说虚假的套话。',
+'借离合之情，写兴亡之感':'借恋人的分离与团聚，抒发对国家兴亡的感慨。',
+'我手写我口':'把自己平日想说的话，用自然的语言写下来。',
+'北宋以来，一人而已':'称赞他从北宋以来几乎无人可比。',
+'性灵说':'诗要写出个人的真性情。',
+'神韵说':'诗要含蓄，有让人回味的言外之意。',
+'义法':'写什么要有道理，怎样组织文章也要有章法。'};
+function notes(text){return Object.entries(gloss).filter(([k])=>text.includes(k)).map(([k,v])=>`「${k}」${v}`).join('<br>')}
+function readView(i){const e=ERAS[i];S.read[i]=true;save();
+ let h=topBar(e.n+' · 卷轴','eraMenu('+i+')')+`<div class="body">
+ <div class="row"><button class="btn" style="padding:8px;font-size:16px" onclick="S.mask=!S.mask;save();readView(${i})">${S.mask?'墨块遮挡：开':'墨块遮挡：关'}</button>
+ <button class="btn" style="padding:8px;font-size:16px" onclick="document.querySelectorAll('.mask').forEach(m=>m.classList.add('show'))">全部揭开</button></div>`;
+ e.cards.forEach(c=>{const txt=c.c.replace(/\{(.+?)\}/g,(m,k)=>S.mask?`<span class="mask" onclick="this.classList.toggle('show');SFX.click()">${k}</span>`:`<b>${k}</b>`);
+  const n=notes(c.c.replace(/[{}]/g,''));
+  h+=`<div class="card"><h3>${c.t}</h3>${txt}${n?`<details><summary style="cursor:pointer;color:#963727;margin-top:10px">查看白话解释</summary>${plain(n)}</details>`:''}</div>`});
+ h+=`<button class="btn red" onclick="SFX.click();eraMenu(${i})">返回自由研习</button><div style="height:20px"></div></div>`;render(h)}
+
+/* ================= 题目生成 ================= */
+function eraQs(i){const e=ERAS[i];
+ const qs=e.quiz.map(q=>({q:q[0],a:q[1],o:[q[2],q[3],q[4]],x:q[5],e:i}));
+ e.pairs.forEach((p,k)=>{const d=pick(e.pairs.filter((_,j)=>j!==k),3);
+  if(k%2)qs.push({q:`「${p[1]}」对应的作家/人物是`,a:p[0],o:d.map(x=>x[0]),x:`${p[0]} —— ${p[1]}`,e:i});
+  else qs.push({q:`与「${p[0]}」相对应的作品/名目是`,a:p[1],o:d.map(x=>x[1]),x:`${p[0]} —— ${p[1]}`,e:i})});
+ return qs}
+function addWrong(q){const k=q.q+'|'+q.a;S.wrong[k]={q:q.q,a:q.a,o:q.o,x:q.x,e:q.e,n:2};save()}
+
+/* ================= 通用答题对战 ================= */
+let B=null;
+function runQuiz(cfg){B=Object.assign({idx:0,hp:cfg.lives||0,foeHp:cfg.need,combo:0,right:0,wrongN:0,lock:false},cfg);nextQ()}
+function nextQ(){clearT();
+ if(B.foeHp<=0||(B.lives&&B.hp<=0)||B.idx>=B.qs.length){return B.finish(B)}
+ const q=B.qs[B.idx];B.cur=q;B.opts=shuffle([q.a,...q.o]);B.lock=false;
+ const hearts=B.lives?`<span style="color:#b23a2a;font-size:20px">${'♥'.repeat(B.hp)}<span style="opacity:.25">${'♥'.repeat(B.lives-B.hp)}</span></span>`:`<span>第 ${B.idx+1}/${B.qs.length} 题</span>`;
+ render(topBar(B.title,B.back)+`<div class="body" style="display:flex;flex-direction:column">
+ <div class="arena" id="arena">
+  <div class="hp"><span>${B.foeName}</span><div class="bar"><i style="width:${B.foeHp/B.need*100}%"></i></div><span>${B.foeHp}/${B.need}</span></div>
+  <div class="foe" id="foe"><div style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4636,#120a05);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4e6c6;box-shadow:0 0 20px #0006">
+   <div style="font-size:14px;letter-spacing:10px;color:#e66">◉ ◉</div><div style="font-size:30px;font-weight:bold">${B.foeChar||'妖'}</div></div></div>
+  <div style="position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:space-between;align-items:center">${hearts}
+  <span>${B.combo>=2?'<b style="color:#b23a2a">连击 ×'+B.combo+'</b>':''}</span>${B.perTime?'<span class="timer" id="tm"></span>':''}</div>
+ </div>
+ ${B.perTime?'<div class="bar"><i id="tb" style="width:100%"></i></div>':''}
+ <div class="q">${q.q}${q.tag?'<br><span class="tag">'+q.tag+'</span>':''}</div>
+ <div id="opts">${B.opts.map((o,k)=>`<button class="opt" onclick="answer(${k})">${'ABCD'[k]}．${o}</button>`).join('')}</div>
+ <div id="exp"></div></div>`);
+ if(B.perTime){let left=B.perTime*10;const tick=setInterval(()=>{left--;const tb=$('#tb'),tm=$('#tm');if(tb)tb.style.width=left/B.perTime/10*100+'%';if(tm)tm.textContent=Math.ceil(left/10)+'秒';
+  if(left<=0){clearInterval(tick);answer(-1)}},100);timers.push(tick)}}
+function answer(k){if(B.lock)return;B.lock=true;clearT();const q=B.cur,ok=k>=0&&B.opts[k]===q.a;
+ const n=notes([q.q,q.a,q.x].join('|')),info=(q.x||'')+(n?plain(n):'');
+ const btns=document.querySelectorAll('.opt');btns.forEach((b,j)=>{if(B.opts[j]===q.a)b.classList.add('ok')});
+ if(ok){B.foeHp--;B.combo++;B.right++;SFX.ok();const f=$('#foe');f.classList.add('hit');floatTxt(B.combo>=3?'妙！-1':'-1',250,120);
+  if(B.onRight)B.onRight(q);
+  $('#exp').innerHTML=`<div class="exp">✓ ${info}</div>`;B.idx++;if(n)$('#exp').innerHTML+='<button class="btn" onclick="nextQ()">读完了，继续</button>';else timers.push(setTimeout(nextQ,1100))}
+ else{if(k>=0)btns[k].classList.add('no');B.combo=0;B.wrongN++;if(B.lives)B.hp--;SFX.bad();$('#stage').classList.add('shake');setTimeout(()=>$('#stage').classList.remove('shake'),350);
+  if(B.onWrong)B.onWrong(q);else addWrong(q);
+  $('#exp').innerHTML=`<div class="exp">✗ 正确答案：<b>${q.a}</b><br>${info}<br><span style="color:#7a5a3a;font-size:13px">已记入错题心魔</span></div>
+  <button class="btn" onclick="SFX.click();B.idx++;nextQ()">记住了，继续</button>`}
+ if(n||!ok)$('#exp').scrollIntoView({block:'nearest'})}
+
+function result(title,stars,lines,retry,back){stars>0?SFX.win():SFX.lose();
+ render(`<div class="title-wrap"><div style="font-size:40px;font-weight:bold;letter-spacing:6px">${title}</div>
+ <div class="big-star">${starStr(stars)}</div><div class="card center" style="width:100%">${lines}</div>
+ <button class="btn red" onclick="SFX.click();${retry}">再来一次</button><button class="btn" onclick="SFX.click();${back}">返回</button></div>`)}
+
+/* ================= 斗遗忘妖 ================= */
+function battle(i){const e=ERAS[i];
+ const wrongHere=Object.values(S.wrong).filter(w=>w.e===i).map(w=>Object.assign({},w,{tag:'错题重现'}));
+ const pool=eraQs(i).filter(q=>!wrongHere.some(w=>w.q===q.q&&w.a===q.a));
+ const qs=[...pick(wrongHere,3),...shuffle(pool)];
+ runQuiz({title:e.n+' · 斗妖',back:`eraMenu(${i})`,foeName:'遗忘妖·'+e.foe,foeChar:e.foe,qs,need:8,lives:3,
+  onRight(q){const k=q.q+'|'+q.a;if(S.wrong[k]){S.wrong[k].n--;if(S.wrong[k].n<=0)delete S.wrong[k];save()}},
+  finish(b){const win=b.foeHp<=0;const st=win?b.hp:0;if(win)setStar(i+'_battle',st);
+   result(win?'降妖成功':'败下阵来',st,`答对 <b>${b.right}</b> 题，答错 <b>${b.wrongN}</b> 题<br>可自由选择其他时期或继续练习`,`battle(${i})`,`eraMenu(${i})`)}})}
+
+/* ================= 错题心魔 ================= */
+function reviewWrong(){const list=Object.values(S.wrong);
+ if(!list.length){toast('暂无错题<br>你的心中一片澄明');return}
+ runQuiz({title:'错题心魔',back:'home()',foeName:'心魔',foeChar:'魔',qs:shuffle(list).map(w=>Object.assign({},w,{tag:ERAS[w.e].n+' · 还需答对'+w.n+'次'})),need:list.length,lives:0,
+  onRight(q){const k=q.q+'|'+q.a;if(S.wrong[k]){S.wrong[k].n--;if(S.wrong[k].n<=0)delete S.wrong[k];save()}},
+  onWrong(q){const k=q.q+'|'+q.a;if(S.wrong[k]){S.wrong[k].n=2;save()}},
+  finish(b){result('心魔一战',b.wrongN===0?3:b.wrongN<=2?2:1,`答对 ${b.right} 题，答错 ${b.wrongN} 题<br>剩余错题：<b>${Object.keys(S.wrong).length}</b> 道<br><span style="font-size:14px;color:#7a5a3a">每道错题需连续答对两次才会消失</span>`,'reviewWrong()','home()')}})}
+
+/* ================= 金殿殿试 ================= */
+function examGame(){let all=[];ERAS.forEach((e,i)=>{all=all.concat(eraQs(i).map(q=>Object.assign(q,{tag:ERAS[i].n})))});
+ const qs=pick(all,20);
+ runQuiz({title:'金殿殿试',back:'home()',foeName:'主考官',foeChar:'考',qs,need:qs.length,lives:0,perTime:15,
+  finish(b){const r=b.right,st=r>=19?3:r>=16?2:r>=12?1:0;setStar('exam',st);S.best.exam=Math.max(S.best.exam||0,r);save();
+   const title=r>=19?'状元及第':r>=17?'榜眼':r>=15?'探花':r>=12?'进士出身':r>=8?'名落孙山':'回乡苦读';
+   result(title,st,`二十题答对 <b>${r}</b> 题<br>历史最佳：${S.best.exam} 题<br><span style="font-size:14px;color:#7a5a3a">题目来自全部八个时期，每题限时15秒</span>`,'examGame()','home()')}})}
+
+/* ================= 作品连连看 ================= */
+let L=null;
+function linkGame(i){const e=ERAS[i];const ps=pick(e.pairs,6);
+ L={i,ps,sel:null,left:6,time:60,bad:0,tiles:shuffle(ps.flatMap((p,k)=>[{t:p[0],id:k,s:0},{t:p[1],id:k,s:1}]))};
+ render(topBar(e.n+' · 连连看',`eraMenu(${i})`)+`<div class="body">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>点作家，再点作品</span><span class="timer" id="lt">60秒</span></div>
+ <div class="bar"><i id="lb" style="width:100%"></i></div>
+ <div class="grid" style="margin-top:12px">${L.tiles.map((t,k)=>`<div class="tile ${t.s?'':'a'}" id="t${k}" onclick="tapTile(${k})">${t.t}</div>`).join('')}</div>
+ <div class="exp" style="margin-top:14px">深色卡片是作家/人物，浅色卡片是作品/名目。配错扣3秒。</div></div>`);
+ const tk=setInterval(()=>{L.time-=.1;if(L.time<=0){L.time=0;linkEnd()}const lb=$('#lb'),lt=$('#lt');if(lb){lb.style.width=L.time/60*100+'%';lt.textContent=Math.ceil(L.time)+'秒'}},100);timers.push(tk)}
+function tapTile(k){const t=L.tiles[k],el=$('#t'+k);if(!el||el.classList.contains('done'))return;SFX.click();
+ if(L.sel===null||L.tiles[L.sel].s===t.s){if(L.sel!==null)$('#t'+L.sel).classList.remove('sel');if(L.sel===k){L.sel=null;return}L.sel=k;el.classList.add('sel');return}
+ const o=L.tiles[L.sel],oel=$('#t'+L.sel);
+ if(o.id===t.id){SFX.ok();el.classList.add('done');oel.classList.add('done');L.left--;floatTxt('✓',200,400,'#3d7a2a');if(L.left<=0)linkEnd()}
+ else{SFX.bad();L.time=Math.max(0,L.time-3);L.bad++;el.classList.add('bad');oel.classList.add('bad');oel.classList.remove('sel');
+  const a=el,b=oel;setTimeout(()=>{a.classList.remove('bad');b.classList.remove('bad')},400);
+  const p=L.ps[L.tiles[L.sel].s===0?L.tiles[L.sel].id:t.id];addWrong({q:`与「${p[0]}」相对应的作品/名目是`,a:p[1],o:pick(ERAS[L.i].pairs.filter(x=>x!==p),3).map(x=>x[1]),x:`${p[0]} —— ${p[1]}`,e:L.i})}
+ L.sel=null}
+function linkEnd(){clearT();const done=L.left<=0,st=done?(L.time>=30?3:L.time>=15?2:1):0;if(st)setStar(L.i+'_link',st);
+ result(done?'全部配对':'时间到',st,`剩余时间 <b>${Math.ceil(L.time)}</b> 秒，配错 ${L.bad} 次<br><div style="text-align:left;font-size:15px;margin-top:8px">${L.ps.map(p=>`· ${p[0]} —— ${p[1]}`).join('<br>')}</div>`,`linkGame(${L.i})`,`eraMenu(${L.i})`)}
+
+/* ================= 名句拼字 ================= */
+let V=null;const strip=s=>s.replace(/[，。、；！？\s"“”《》·]/g,'');
+function plain(t){return `<div style="border-left:3px solid #a73927;background:#ead9b666;padding:9px 12px;margin:10px 0;text-align:left;font-size:17px;line-height:1.65;color:#533923"><b style="color:#983727">白话解释</b>　${t}</div>`}
+function couplet(v){return v[0]+(v[0]==='兴，百姓苦'?'；':'，')+v[1]}
+function verseBook(i){render(topBar('名句赏读',i<0?'home()':`eraMenu(${i})`)+`<div class="body">${ERAS.map((e,j)=>i>=0&&i!==j?'':`<details ${i>=0?'open':''}><summary class="btn" style="cursor:pointer">${e.n} · ${e.verses.length} 组</summary>${e.verses.map(v=>`<div class="card"><h3>${couplet(v)}</h3>${v[2]}${plain(v[3])}</div>`).join('')}</details>`).join('')}</div>`)}
+function verseGame(i){V={i,list:pick(ERAS[i].verses,3),idx:0,miss:0};verseRound()}
+function verseRound(){V.show=false;if(V.idx>=V.list.length){const st=V.miss===0?3:V.miss<=2?2:1;setStar(V.i+'_verse',st);
+  return result('妙笔生花',st,`三句名句全部拼成<br>失误/提示 ${V.miss} 次<br><div style="text-align:left;font-size:15px;margin-top:8px">${V.list.map(v=>`· ${couplet(v)}<br>　<span style="color:#7a5a3a">—— ${v[2]}</span>`).join('<br>')}</div>`,`verseGame(${V.i})`,`eraMenu(${V.i})`)}
+ const v=V.list[V.idx];V.ans=[...strip(v[1])];
+ let others=[];ERAS.forEach(e=>e.verses.forEach(x=>{if(x!==v)others.push(...strip(x[1]))}));
+ others=shuffle([...new Set(others)].filter(c=>!V.ans.includes(c))).slice(0,Math.max(4,8-V.ans.length%4));
+ V.pool=shuffle([...V.ans,...others]);V.fill=V.ans.map(()=>null);drawVerse()}
+function drawVerse(){clearT();const v=V.list[V.idx],e=ERAS[V.i];
+ render(topBar(e.n+' · 名句拼字',`eraMenu(${V.i})`)+`<div class="body">
+ <div class="center" style="color:#7a5a3a">第 ${V.idx+1} / ${V.list.length} 句 · 出自 ${v[2]}</div>
+ <div class="card"><div class="big">${v[0]}，</div>
+ <div class="slots" id="slots">${V.fill.map((f,k)=>`<div class="slot" onclick="unFill(${k})">${f===null?'':V.pool[f]}</div>`).join('')}</div></div>
+ <div class="chars">${V.pool.map((c,k)=>`<div class="ch ${V.fill.includes(k)?'used':''}" onclick="putCh(${k})">${c}</div>`).join('')}</div>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="verseHint()">提示一字</button><button class="btn" onclick="V.fill=V.ans.map(()=>null);drawVerse()">清空</button></div><button class="btn" onclick="V.show=!V.show;drawVerse()">${V.show?'收起':'查看'}白话解释</button>${V.show?plain(v[3]):''}</div>`)}
+function putCh(k){SFX.click();const p=V.fill.indexOf(null);if(p<0)return;V.fill[p]=k;drawVerse();if(!V.fill.includes(null))checkVerse()}
+function unFill(k){if(V.fill[k]===null)return;V.fill[k]=null;SFX.click();drawVerse()}
+function verseHint(){V.miss++;for(let k=0;k<V.ans.length;k++){if(V.fill[k]===null||V.pool[V.fill[k]]!==V.ans[k]){
+  if(V.fill[k]!==null)V.fill[k]=null;const idx=V.pool.findIndex((c,j)=>c===V.ans[k]&&!V.fill.includes(j));if(idx>=0)V.fill[k]=idx;break}}
+ drawVerse();if(!V.fill.includes(null))checkVerse()}
+function checkVerse(){const ok=V.fill.every((f,k)=>V.pool[f]===V.ans[k]);
+ if(ok){SFX.ok();const v=V.list[V.idx];render(topBar('名句拼字',`eraMenu(${V.i})`)+`<div class="body"><div class="card center"><h3>拼对了！</h3><div class="big">${couplet(v)}</div>${v[2]}${plain(v[3])}</div><button class="btn red" onclick="V.idx++;verseRound()">${V.idx+1===V.list.length?'查看小结':'下一句'}</button></div>`)}
+ else{SFX.bad();V.miss++;$('#slots').classList.add('shake');V.fill=V.fill.map((f,k)=>V.pool[f]===V.ans[k]?f:null);timers.push(setTimeout(drawVerse,400))}}
+
+/* ================= 朝代速判 ================= */
+let P=null;
+function speedGame(){const items=[];ERAS.forEach((e,i)=>e.pairs.forEach(p=>{items.push({t:p[0],e:i,h:p[1]});items.push({t:p[1],e:i,h:p[0]})}));
+ P={items:shuffle(items),idx:0,score:0,time:60};
+ render(topBar('朝代速判','home()')+`<div class="body">
+ <div style="display:flex;justify-content:space-between"><span>得分 <b id="ps">0</b></span><span class="timer" id="pt">60秒</span></div>
+ <div class="bar"><i id="pb" style="width:100%"></i></div>
+ <div class="card center" style="margin:20px 0;min-height:140px;display:flex;flex-direction:column;justify-content:center"><div style="color:#7a5a3a;font-size:15px">这位作家 / 这部作品属于哪个时期？</div><div class="big" id="pq" style="font-size:30px"></div><div id="ph" style="font-size:14px;color:#7a5a3a"></div></div>
+ <div class="grid">${ERAS.map((e,i)=>`<button class="btn" style="margin:0" onclick="speedAns(${i})">${e.n}</button>`).join('')}</div></div>`);
+ speedShow();const tk=setInterval(()=>{P.time-=.1;if(P.time<=0)return speedEnd();$('#pb').style.width=P.time/60*100+'%';$('#pt').textContent=Math.ceil(P.time)+'秒'},100);timers.push(tk)}
+function speedShow(){const it=P.items[P.idx%P.items.length];$('#pq').textContent=it.t;$('#ph').textContent=''}
+function speedAns(i){const it=P.items[P.idx%P.items.length];
+ if(i===it.e){SFX.ok();P.score++;floatTxt('+1',220,300,'#3d7a2a')}else{SFX.bad();P.time-=3;toast(`${it.t}<br>属于「${ERAS[it.e].n}」<br><span style="font-size:15px">${it.h}</span>`,1000)}
+ $('#ps').textContent=P.score;P.idx++;speedShow()}
+function speedEnd(){clearT();const st=P.score>=28?3:P.score>=20?2:P.score>=12?1:0;setStar('speed',st);S.best.speed=Math.max(S.best.speed||0,P.score);save();
+ result('时辰已到',st,`60秒内判对 <b>${P.score}</b> 个<br>历史最佳：${S.best.speed}<br><span style="font-size:14px;color:#7a5a3a">12个一星 · 20个二星 · 28个三星</span>`,'speedGame()','home()')}
+
+home();
+</script>
+</body>
+</html>
